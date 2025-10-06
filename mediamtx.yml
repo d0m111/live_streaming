@@ -1,5 +1,10 @@
-logLevel: debug
+logLevel: info
+rtmpAddress: :1935
+rtspAddress: :8554
+hlsAddress: :8888
+webrtcAddress: :8889
 paths:
-  "~^.*$":
+  "~":
     source: publisher
-    sourceProtocol: automatic
+readTimeout: 15s
+writeTimeout: 15s

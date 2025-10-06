@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📱 Multi-Phone Streaming Dashboard</title>
+    <meta charset="utf-8">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stream-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 15px;
+        }
+        .stream-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stream-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .stream-title {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .status-online { 
+            color: #28a745; 
+            font-weight: bold;
+        }
+        .status-offline { 
+            color: #dc3545; 
+        }
+        video {
+            width: 100%;
+            border-radius: 5px;
+            background: #000;
+        }
+        .stream-url {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+        .controls {
+            margin-top: 10px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Multi-Phone Streaming Dashboard</h1>
+            <p>Monitor up to 15 phone streams simultaneously</p>
+            <div id="serverStatus">🟢 Server: Running on 192.168.1.178:8888</div>
+        </div>
+
+        <div class="stream-grid" id="streamsGrid">
+            <!-- Streams will be added here dynamically -->
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const SERVER_BASE = 'http://192.168.1.178:8888';
+        const RTMP_BASE = 'rtmp://192.168.1.178:1935/live';
+        const PHONE_COUNT = 15;
+
+        // Create stream cards
+        function createStreamCards() {
+            const grid = document.getElementById('streamsGrid');
+            
+            for (let i = 1; i <= PHONE_COUNT; i++) {
+                const streamName = `phone_${i}`;
+                const streamCard = document.createElement('div');
+                streamCard.className = 'stream-card';
+                streamCard.id = `card-${streamName}`;
+                streamCard.innerHTML = `
+                    <div class="stream-header">
+                        <div class="stream-title">📱 Phone ${i}</div>
+                        <div id="status-${streamName}" class="status-offline">● OFFLINE</div>
+                    </div>
+                    <video id="video-${streamName}" controls muted playsinline>
+                        <source src="${SERVER_BASE}/${streamName}/" type="application/x-mpegURL">
+                        Your browser doesn't support HLS streaming.
+                    </video>
+                    <div class="stream-url">
+                        <strong>RTMP:</strong> ${RTMP_BASE}/${streamName}<br>
+                        <strong>HLS:</strong> ${SERVER_BASE}/${streamName}/
+                    </div>
+                    <div class="controls">
+                        <button onclick="restartVideo('${streamName}')">🔄 Restart</button>
+                        <button onclick="checkStreamStatus('${streamName}')">🔍 Check Status</button>
+                    </div>
+                `;
+                grid.appendChild(streamCard);
+            }
+        }
+
+        // Restart video
+        function restartVideo(streamName) {
+            const video = document.getElementById(`video-${streamName}`);
+            video.load();
+            checkStreamStatus(streamName);
+        }
+
+        // Check if stream is online
+        async function checkStreamStatus(streamName) {
+            const statusElement = document.getElementById(`status-${streamName}`);
+            
+            try {
+                // Method 1: Check MediaMTX API
+                const response = await fetch(`${SERVER_BASE}/v2/paths/get/${streamName}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    statusElement.className = 'status-offline';
+                    statusElement.textContent = '● OFFLINE';
+                    return false;
+                } else {
+                    statusElement.className = 'status-online';
+                    statusElement.textContent = '● LIVE';
+                    return true;
+                }
+            } catch (error) {
+                // Method 2: Try to load video
+                const video = document.getElementById(`video-${streamName}`);
+                video.load();
+                
+                video.onloadeddata = () => {
+                    statusElement.className = 'status-online';
+                    statusElement.textContent = '● LIVE';
+                };
+                
+                video.onerror = () => {
+                    statusElement.className = 'status-offline';
+                    statusElement.textContent = '● OFFLINE';
+                };
+                
+                return false;
+            }
+        }
+
+        // Check all streams status
+        async function checkAllStreams() {
+            for (let i = 1; i <= PHONE_COUNT; i++) {
+                await checkStreamStatus(`phone_${i}`);
+                // Small delay to avoid overwhelming the server
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+        }
+
+        // Initialize
+        createStreamCards();
+        
+        // Check status every 5 seconds
+        setInterval(checkAllStreams, 5000);
+        
+        // Initial check after 2 seconds
+        setTimeout(checkAllStreams, 2000);
+    </script>
+</body>
+</html>

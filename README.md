@@ -1,92 +1,91 @@
-Live Streaming Server
+# Live Streaming Server
 
-A complete local streaming setup using MediaMTX and FFmpeg. Stream video files, webcam, or screen capture to multiple viewers via RTMP, RTSP, HLS, and WebRTC.
-🚀 Quick Start
-1. Install Dependencies
-bash
+A local live-streaming server built with **MediaMTX** and **FFmpeg**, configured for Windows.
 
-# Run the setup script
-./setup.sh
+Stream video from an iPhone, webcam, or video file over your local network using RTMP. View streams through a browser using HLS.
 
-2. Start Streaming
-bash
+## Requirements
 
-# Terminal 1 - Start the server
-./start_server.sh
+- Windows 10 or Windows 11
+- [FFmpeg](https://ffmpeg.org/download.html)
+- MediaMTX (`mediamtx.exe`, included in this repository)
+- iPhone or another streaming device on the same local network (optional)
 
-# Terminal 2 - Stream webcam
-./stream_webcam.sh
+## Installation
 
-# Terminal 3 - Stream a video file
-./stream_file.sh your_video.mp4
+1. Clone or download this repository.
+2. Install FFmpeg.
+3. Make sure the FFmpeg executable is available at the path configured in `setup.ps1`, or update that path to match your installation.
+4. Make sure `mediamtx.exe` is in the project folder.
 
-📺 View Your Streams
+## Start the Server
 
-Open your browser to: http://localhost:8888/
+Run `START.bat` from the project folder, or open PowerShell and execute:
 
-Or use direct links:
+```powershell
+.\START.bat
+```
 
-    HLS: http://localhost:8888/live/stream-name/
+The launcher runs the setup script and starts MediaMTX in a separate PowerShell window.
 
-    RTMP: rtmp://localhost:1935/live/stream-name
+Keep the MediaMTX window open while streaming.
 
-    RTSP: rtsp://localhost:8554/live/stream-name
+## Stream from iPhone
 
-    🛠️ Manual Setup (if needed)
-bash
+Connect your iPhone and Windows PC to the same Wi-Fi network.
 
-# Install dependencies manually
-brew install ffmpeg mediamtx
+In your iPhone streaming app, configure:
 
-# Create config
-echo 'logLevel: debug
-paths:
-  "~^.*$":
-    source: publisher
-    sourceProtocol: automatic' > mediamtx.yml
+- **Protocol:** RTMP
+- **Server URL:** `rtmp://YOUR-PC-IP:1935/live`
+- **Stream key:** `phone_1`
 
-# Fix permissions
-chmod +x *.sh
+Replace `YOUR-PC-IP` with your Windows PC's local IPv4 address.
 
-🌐 Supported Protocols
+To find it, run:
 
-    RTMP (port 1935) - OBS, FFmpeg
+```powershell
+ipconfig
+```
 
-    RTSP (port 8554) - IP cameras, VLC
+Look for the IPv4 address under your active Wi-Fi adapter.
 
-    HLS (port 8888) - Web browsers, mobile
+## View the Stream
 
-    WebRTC (port 8889) - Low-latency web
+Open this address in a browser on your PC:
 
-❓ Troubleshooting
+`http://localhost:8888/live/phone_1/`
 
-Permission denied?
-bash
+To view it from another device on your network, replace `localhost` with your PC's local IP address.
 
-chmod +x *.sh
+## Available Services
 
-Port already in use?
+| Service | Port |
+|---|---:|
+| RTMP | 1935 |
+| RTSP | 8554 |
+| HLS | 8888 |
+| WebRTC | 8889 |
+| SRT | 8890 |
 
-    Stop other MediaMTX instances
+## Windows Scripts
 
-    Check ps aux | grep mediamtx
+| File | Description |
+|---|---|
+| `START.bat` | Main launcher |
+| `setup.ps1` | Checks required files and configures FFmpeg |
+| `start_server.ps1` | Starts MediaMTX |
+| `mediamtx.yml` | MediaMTX configuration |
 
-Stream not found?
+## Troubleshooting
 
-    Wait 10-30 seconds for HLS segments
+- Make sure the PC and iPhone are connected to the same network.
+- Allow MediaMTX through Windows Firewall.
+- Ensure TCP port `1935` is accessible for RTMP publishing.
+- Ensure TCP port `8888` is accessible for HLS viewing.
+- Keep the MediaMTX terminal window open while streaming.
+- If the server is already running, do not launch another instance.
 
-    Use RTMP/RTSP for instant viewing
+## Notes
 
-📋 Files
-
-    setup.sh - Install all dependencies
-
-    start_server.sh - Start streaming server
-
-    stream_webcam.sh - Stream webcam
-
-    stream_file.sh - Stream video files
-
-    stream_screen.sh - Stream screen capture
-
-    mediamtx.yml - Server configuration
+This repository includes Windows-native launch scripts. The original macOS/Linux shell scripts are not intended to run directly in Windows PowerShell.

@@ -91,3 +91,8 @@ ffmpeg2pass-*.log
 output/
 uploads/
 downloads/
+auto.key
+auto.crt
+
+auto.key
+auto.crt

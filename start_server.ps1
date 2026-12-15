@@ -2,22 +2,36 @@
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-# Make FFmpeg available
-$ffmpegDir = "C:\ffmpeg-2026-08-23-git-1019f8f036-essentials_build\bin"
-$env:Path += ";$ffmpegDir"
+# Find active network IPv4 addresses
+$addresses = Get-NetIPConfiguration |
+    Where-Object { $_.IPv4DefaultGateway -ne $null } |
+    ForEach-Object { $_.IPv4Address.IPAddress } |
+    Where-Object { $_ -notmatch '^(127\.|169\.254\.)' }
 
-# Check if MediaMTX is already running
-$existing = Get-NetTCPConnection -LocalPort 1935 -State Listen -ErrorAction SilentlyContinue
+if (!$addresses) {
+    Write-Host "WARNING: No active network IPv4 address found." -ForegroundColor Red
+} else {
+    Write-Host ""
+    Write-Host "====================================" -ForegroundColor Cyan
+    Write-Host "       LIVE STREAMING SERVER" -ForegroundColor Cyan
+    Write-Host "====================================" -ForegroundColor Cyan
 
-if ($existing) {
-    Write-Host "MediaMTX is already running!" -ForegroundColor Yellow
-    exit
+    foreach ($ip in $addresses) {
+        Write-Host ""
+        Write-Host "YOUR IP: $ip" -ForegroundColor Green
+        Write-Host "iPhone RTMP server: rtmp://${ip}:1935/live"
+        Write-Host "Stream key: phone_1"
+        Write-Host "Full RTMP URL: rtmp://${ip}:1935/live/phone_1"
+        Write-Host "HLS viewer: http://${ip}:8888/live/phone_1/"
+    }
+
+    Write-Host ""
+    Write-Host "===================================="
 }
 
-Write-Host "Starting MediaMTX..." -ForegroundColor Green
-Write-Host "HLS: http://localhost:8888/"
-Write-Host "RTMP: rtmp://localhost:1935/live/phone_1"
 Write-Host ""
+Write-Host "Starting MediaMTX..." -ForegroundColor Green
 Write-Host "Keep this window open. Press Ctrl+C to stop."
+Write-Host ""
 
 & "$PSScriptRoot\mediamtx.exe" "$PSScriptRoot\mediamtx.yml"

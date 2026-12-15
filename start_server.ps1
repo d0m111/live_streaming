@@ -20,9 +20,10 @@ if (!$addresses) {
         Write-Host ""
         Write-Host "YOUR IP: $ip" -ForegroundColor Green
         Write-Host "iPhone RTMP server: rtmp://${ip}:1935/live"
-        Write-Host "Stream key: phone_1"
-        Write-Host "Full RTMP URL: rtmp://${ip}:1935/live/phone_1"
-        Write-Host "HLS viewer: http://${ip}:8888/live/phone_1/"
+        Write-Host "Camera 01 RTMP URL: rtmp://${ip}:1935/live/phone_1"
+        Write-Host "Camera 02 RTMP URL: rtmp://${ip}:1935/live/phone_2"
+        Write-Host "Camera 01 HLS: http://${ip}:8888/live/phone_1/"
+        Write-Host "Camera 02 HLS: http://${ip}:8888/live/phone_2/"
     }
 
     Write-Host ""
@@ -31,6 +32,7 @@ if (!$addresses) {
 
 Write-Host ""
 Write-Host "Starting MediaMTX..." -ForegroundColor Green
+Write-Host "Local MediaMTX status API: http://127.0.0.1:9997"
 Write-Host "Keep this window open. Press Ctrl+C to stop."
 Write-Host ""
 

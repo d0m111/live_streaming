@@ -1,192 +1,70 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>📱 Multi-Phone Streaming Dashboard</title>
-    <meta charset="utf-8">
-    <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            margin: 20px;
-            background: #f5f5f5;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .header {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .stream-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 15px;
-        }
-        .stream-card {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .stream-header {
-            display: flex;
-            justify-content: between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .stream-title {
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .status-online { 
-            color: #28a745; 
-            font-weight: bold;
-        }
-        .status-offline { 
-            color: #dc3545; 
-        }
-        video {
-            width: 100%;
-            border-radius: 5px;
-            background: #000;
-        }
-        .stream-url {
-            font-size: 12px;
-            color: #666;
-            margin-top: 5px;
-            word-break: break-all;
-        }
-        .controls {
-            margin-top: 10px;
-        }
-        button {
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            margin-right: 5px;
-        }
-        button:hover {
-            background: #0056b3;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#47b9dc">
+  <title>Fieldnote · Recording desk</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101210;--panel:#191c19;--line:#30352f;--muted:#a3a99f;--text:#f2f2eb;--lime:#d8f36a;--red:#ff7f72;--blue:#b7c8ff;font:15px/1.5 "Segoe UI",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -20%,#2c3621 0,transparent 36%),var(--bg);color:var(--text)}button,a{font:inherit}button{cursor:pointer}.shell{max-width:1280px;margin:auto;padding:36px 32px 72px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:12px;font-weight:650;letter-spacing:.02em}.mark{width:34px;height:34px;border:1px solid #718043;border-radius:11px;display:grid;place-items:center;color:var(--lime);font-size:18px}.local{font:12px ui-monospace,monospace;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:7px 12px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.eyebrow{font:11px ui-monospace,monospace;color:var(--lime);text-transform:uppercase;letter-spacing:.16em}.intro h1{font-size:clamp(30px,5vw,47px);line-height:1.05;letter-spacing:-.05em;margin:10px 0}.intro p{margin:0;color:var(--muted)}.clock{font:13px ui-monospace,monospace;color:var(--muted);white-space:nowrap}.cameras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.camera,.library,.obs{background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:17px}.camera{overflow:hidden}.camera-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px}.camname{font-weight:620}.sub{color:var(--muted);font:12px ui-monospace,monospace;margin-top:3px}.badge{display:flex;align-items:center;gap:8px;font:11px ui-monospace,monospace;letter-spacing:.06em;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;background:#687067}.badge.live{color:var(--lime)}.badge.live .dot{background:var(--lime);box-shadow:0 0 12px #d8f36a88}.badge.recording{color:var(--red)}.badge.recording .dot{background:var(--red);animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.35}}.preview{height:170px;background:linear-gradient(145deg,#191d19,#111311);border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;place-items:center;position:relative}.preview:before,.preview:after{content:"";position:absolute;background:#fff2}.preview:before{width:1px;height:100%}.preview:after{height:1px;width:100%}.preview-label{z-index:1;background:#111b;padding:7px 11px;border:1px solid #ffffff20;border-radius:7px;color:#aeb6a6;font:11px ui-monospace,monospace}.cam-foot{padding:16px 20px 19px}.record-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.record-state{font:12px ui-monospace,monospace;color:var(--muted)}.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);border-radius:8px;padding:9px 14px;background:#232722;color:var(--text);font-size:13px}.btn:hover{border-color:#657050}.btn.start{background:var(--lime);border-color:var(--lime);color:#171a10;font-weight:650}.btn.stop{background:#3a201e;border-color:#72403a;color:#ffb1a6}.btn:disabled{opacity:.5;cursor:wait}.source{display:flex;align-items:stretch;flex-direction:column;gap:6px;margin-top:16px;padding-top:13px;border-top:1px solid var(--line);font:11px ui-monospace,monospace;color:var(--muted)}.source-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.source-row span{overflow-wrap:anywhere}.copy{color:var(--blue);background:none;border:0;padding:4px 0;font:inherit;white-space:nowrap}.section-head{display:flex;justify-content:space-between;align-items:end;margin:34px 0 13px}.section-head h2{margin:0;font-size:17px;letter-spacing:-.02em}.section-head span{font:11px ui-monospace,monospace;color:var(--muted)}.library{padding:4px 20px}.item{display:grid;grid-template-columns:minmax(0,1fr) 120px 110px auto;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.file{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta{font:11px ui-monospace,monospace;color:var(--muted)}.format{font:10px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:3px 6px;color:#b9c5ad;width:max-content}.open{color:var(--blue);text-decoration:none;font:12px ui-monospace,monospace}.empty{padding:22px 0;color:var(--muted);font-size:13px}.obs{margin-top:16px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:22px}.obs h2{margin:0 0 5px;font-size:15px}.obs p{margin:0;color:var(--muted);font-size:12px}.obsurl{font:12px ui-monospace,monospace;color:var(--blue);white-space:nowrap}.notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#292e25;border:1px solid #596147;padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.notice.show{opacity:1}.footer{margin-top:24px;color:#72796e;font:11px ui-monospace,monospace;display:flex;justify-content:space-between}.error{color:var(--red)}@media(max-width:720px){.shell{padding:22px 16px 50px}.cameras{grid-template-columns:1fr}.clock{display:none}.item{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.item .meta:nth-child(3){display:none}.obs{align-items:flex-start;flex-direction:column;gap:10px}.intro{align-items:start}.record-row{align-items:flex-start}}
+  </style>
+  <style>
+    :root{color-scheme:light;--bg:#d9f4fb;--panel:rgba(255,255,255,.72);--line:rgba(54,145,176,.25);--muted:#527887;--text:#123b4b;--lime:#74d958;--red:#e45159;--blue:#087ea0}
+    body{background:radial-gradient(ellipse at 12% 0%,#fff 0,transparent 34%),radial-gradient(ellipse at 92% 18%,#9ce8f4 0,transparent 34%),linear-gradient(160deg,#d9f6fc 0%,#b5e8f4 45%,#e6f8e9 100%);background-attachment:fixed}
+    .shell{max-width:1320px;padding-top:22px}.top{border-color:var(--line);padding-bottom:14px;margin-bottom:18px}.mark{background:linear-gradient(145deg,#fff,#bceefa);border-color:#7bcddd;color:#1592b6;box-shadow:inset 0 1px #fff,0 3px 12px #288eb526}.local,.badge,.format{background:#ffffff80;border-color:var(--line);color:var(--muted)}
+    .intro{margin-bottom:16px}.eyebrow{color:#1688a5}.intro h1{font-size:clamp(28px,4vw,38px)}.cameras{gap:14px}.camera,.library-column,.obs,.obs-control{background:linear-gradient(145deg,#ffffffdb,#eafaffb8);border-color:#fff;box-shadow:0 10px 28px #287b9317,inset 0 1px #fff;border-radius:17px}.camera{overflow:hidden}.camera-head{padding:13px 16px 10px}.camera .badge.live{color:#188945}.camera .badge.live .dot{background:#48c969;box-shadow:0 0 10px #48c96988}
+    .cam-foot{padding:0 16px 13px}.record-row{justify-content:flex-start;flex-wrap:wrap}.record-state{flex:1;min-width:120px}.actions{gap:6px}.btn{border-color:#92ccda;background:linear-gradient(#fff,#e3f6fa);color:#164658;box-shadow:0 2px 5px #347f9012}.btn:hover{border-color:#42b4cc;background:#f4fdff}.btn.start{background:linear-gradient(#a7ec85,#6dce51);border-color:#62bc4a;color:#173b25;box-shadow:inset 0 1px #efffe4,0 3px 8px #54a64a35}.btn.stop{background:linear-gradient(#fff,#ffe7e5);border-color:#eeaaa4;color:#a93e3a}
+    .source{margin-top:10px;padding-top:8px;border-color:var(--line);gap:3px}.source-row{font-size:10px}.copy,.open{color:#087ea0}.obs-control{margin:10px 0 0;padding:11px 12px}.control-row{gap:10px}.control-row label,.schedule-row label{color:var(--muted)}.control-row select,.schedule-row input{min-height:32px;background:#fff;color:var(--text);border-color:#9acbd7}.playing-now{min-width:130px}.playing-now strong{font:11px/1.35 ui-monospace,monospace}.transport{margin-top:8px;padding:8px 9px;border-color:#c3e3e9;background:#f3fcfd}.transport-buttons{gap:5px}.transport-buttons .btn{min-width:0;padding:6px 9px;font-size:12px}.timeline{grid-template-columns:39px minmax(0,1fr) 39px;gap:7px;margin-top:5px;color:#527887}.timeline input{accent-color:#34aeca}.schedule-row{gap:8px;margin-top:7px}.schedule-row input{flex:1;min-width:0}.schedule-row .btn{padding:6px 10px;font-size:12px}
+    .section-head{margin:19px 0 10px}.column-head{padding:11px 14px}.library-column .library{padding:2px 14px}.library-column .item{padding:9px 0}.library-column .item-actions .btn{padding:5px 7px}.item-actions{gap:4px}.file{font-size:12px}.meta{font-size:10px}.obs{margin-top:12px;padding:12px 15px}.obsurl{font-size:11px}.notice{background:#effcff;border-color:#78c6d6;color:#123b4b;box-shadow:0 8px 24px #20596922}
+    @media(max-width:900px){.cameras{grid-template-columns:1fr}}@media(max-width:600px){.shell{padding:16px 12px 38px}.camera-head{padding:12px}.cam-foot{padding:0 12px 12px}.record-row{gap:8px}.record-state{flex-basis:100%}.control-row>div:first-child{width:100%}.control-row select{width:100%}.obsurl{white-space:normal;overflow-wrap:anywhere}}
+  </style>
+  <style>
+    .obs-control{margin:0 0 12px;padding:15px 20px;background:#191c19;border:1px solid #30352f;border-radius:14px}.control-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.control-row label,.schedule-row label{display:block;color:#a3a99f;font:10px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:5px}.control-row select,.schedule-row input{min-height:36px;border:1px solid #3c4339;border-radius:7px;background:#232722;color:#f2f2eb;padding:6px 10px}.playing-now{min-width:200px;flex:1}.playing-now strong{display:block;font:12px ui-monospace,monospace;margin-top:3px;overflow-wrap:anywhere}.obs-control p{margin:12px 0 6px;color:#a3a99f;font-size:12px}.schedule-row{display:flex;align-items:end;gap:10px;margin-top:9px}.schedule-row label{margin:0 0 10px}.item-actions{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}.item-actions .btn{font-size:11px;padding:6px 8px}
+    .library-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.library-column{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.column-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:620}.column-count{font:10px ui-monospace,monospace;color:var(--muted)}.library-column .library{border:0;border-radius:0;padding:4px 16px;max-height:520px;overflow:auto}.library-column .item{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px 0}.library-column .item-details{min-width:0}.library-column .file{white-space:normal;overflow-wrap:anywhere}.library-column .item-actions{max-width:290px}.library-column .item-actions .btn{padding:6px 7px}.library-column .item-actions .open{padding:4px 2px}
+    @media(max-width:900px){.library-columns{grid-template-columns:1fr}.library-column .library{max-height:420px}}
+    .transport{margin-top:14px;padding:12px 14px;border:1px solid #30352f;border-radius:10px;background:#141714}.transport-buttons{display:flex;gap:7px;flex-wrap:wrap}.transport-buttons .btn{min-width:76px}.timeline{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;margin-top:8px;color:#bec4b9;font:11px ui-monospace,monospace}.timeline span:last-child{text-align:right}.timeline input{width:100%;accent-color:#d8f36a;cursor:pointer}.timeline input:disabled{opacity:.42;cursor:default}
+    .master-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:1px solid #fff;border-radius:13px;background:linear-gradient(130deg,#ffffffc9,#c8f2f7b8);box-shadow:0 5px 16px #287b9310}.master-title{font:10px ui-monospace,monospace;letter-spacing:.1em;color:#1688a5}.master-hint{margin-right:auto;color:#527887;font-size:12px}.master-controls .btn{padding:6px 10px;font-size:12px}.shuffle-toggle{display:flex;align-items:center;gap:5px;margin:0!important;color:#1688a5!important;font:10px ui-monospace,monospace!important;white-space:nowrap;cursor:pointer}.shuffle-toggle input{accent-color:#34aeca}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>📱 Multi-Phone Streaming Dashboard</h1>
-            <p>Monitor up to 15 phone streams simultaneously</p>
-            <div id="serverStatus">🟢 Server: Running on 192.168.1.178:8888</div>
-        </div>
-
-        <div class="stream-grid" id="streamsGrid">
-            <!-- Streams will be added here dynamically -->
-        </div>
-    </div>
-
-    <script>
-        // Configuration
-        const SERVER_BASE = 'http://192.168.1.178:8888';
-        const RTMP_BASE = 'rtmp://192.168.1.178:1935/live';
-        const PHONE_COUNT = 15;
-
-        // Create stream cards
-        function createStreamCards() {
-            const grid = document.getElementById('streamsGrid');
-            
-            for (let i = 1; i <= PHONE_COUNT; i++) {
-                const streamName = `phone_${i}`;
-                const streamCard = document.createElement('div');
-                streamCard.className = 'stream-card';
-                streamCard.id = `card-${streamName}`;
-                streamCard.innerHTML = `
-                    <div class="stream-header">
-                        <div class="stream-title">📱 Phone ${i}</div>
-                        <div id="status-${streamName}" class="status-offline">● OFFLINE</div>
-                    </div>
-                    <video id="video-${streamName}" controls muted playsinline>
-                        <source src="${SERVER_BASE}/${streamName}/" type="application/x-mpegURL">
-                        Your browser doesn't support HLS streaming.
-                    </video>
-                    <div class="stream-url">
-                        <strong>RTMP:</strong> ${RTMP_BASE}/${streamName}<br>
-                        <strong>HLS:</strong> ${SERVER_BASE}/${streamName}/
-                    </div>
-                    <div class="controls">
-                        <button onclick="restartVideo('${streamName}')">🔄 Restart</button>
-                        <button onclick="checkStreamStatus('${streamName}')">🔍 Check Status</button>
-                    </div>
-                `;
-                grid.appendChild(streamCard);
-            }
-        }
-
-        // Restart video
-        function restartVideo(streamName) {
-            const video = document.getElementById(`video-${streamName}`);
-            video.load();
-            checkStreamStatus(streamName);
-        }
-
-        // Check if stream is online
-        async function checkStreamStatus(streamName) {
-            const statusElement = document.getElementById(`status-${streamName}`);
-            
-            try {
-                // Method 1: Check MediaMTX API
-                const response = await fetch(`${SERVER_BASE}/v2/paths/get/${streamName}`);
-                const data = await response.json();
-                
-                if (data.error) {
-                    statusElement.className = 'status-offline';
-                    statusElement.textContent = '● OFFLINE';
-                    return false;
-                } else {
-                    statusElement.className = 'status-online';
-                    statusElement.textContent = '● LIVE';
-                    return true;
-                }
-            } catch (error) {
-                // Method 2: Try to load video
-                const video = document.getElementById(`video-${streamName}`);
-                video.load();
-                
-                video.onloadeddata = () => {
-                    statusElement.className = 'status-online';
-                    statusElement.textContent = '● LIVE';
-                };
-                
-                video.onerror = () => {
-                    statusElement.className = 'status-offline';
-                    statusElement.textContent = '● OFFLINE';
-                };
-                
-                return false;
-            }
-        }
-
-        // Check all streams status
-        async function checkAllStreams() {
-            for (let i = 1; i <= PHONE_COUNT; i++) {
-                await checkStreamStatus(`phone_${i}`);
-                // Small delay to avoid overwhelming the server
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
-        }
-
-        // Initialize
-        createStreamCards();
-        
-        // Check status every 5 seconds
-        setInterval(checkAllStreams, 5000);
-        
-        // Initial check after 2 seconds
-        setTimeout(checkAllStreams, 2000);
-    </script>
+  <main class="shell">
+    <header class="top"><div class="brand"><div class="mark">◉</div><span class="project-name">P.*.*.*.*.y🦄)</span><span style="color:var(--muted);font-weight:400">/ RECORDING DESK</span></div><div class="local">● &nbsp;LOCAL SESSION</div></header>
+    <section class="intro"><div><div class="eyebrow">Studio · Two camera inputs</div><h1>Recording desk</h1><p>Independent camera control. Files stay on this PC.</p></div><div class="clock" id="clock">--:--:--</div></section>
+    <section class="master-controls"><span class="master-title">MASTER PLAYBACK</span><span class="master-hint">Both OBS playlists together</span><button class="btn start" id="master-play">▶ Play both</button><button class="btn stop" id="master-stop">■ Stop both</button></section>
+    <section class="cameras" id="cameras" aria-label="Camera recorders"></section>
+    <div class="section-head"><h2>Recording library</h2><span id="library-count">LOCAL FILES</span></div>
+    <section class="library-columns" aria-label="Recordings by camera"><article class="library-column"><header class="column-head"><span>Camera 01</span><span class="column-count" id="count-camera_1">0 FILES</span></header><div class="library" id="library-camera_1" aria-live="polite"><div class="empty">Loading recordings…</div></div></article><article class="library-column"><header class="column-head"><span>Camera 02</span><span class="column-count" id="count-camera_2">0 FILES</span></header><div class="library" id="library-camera_2" aria-live="polite"><div class="empty">Loading recordings…</div></div></article></section>
+    <section class="obs"><div><h2>Use a camera in OBS</h2><p>Add a Media Source or VLC Video Source and paste the camera’s RTSP URL.</p></div><div class="obsurl">rtsp://127.0.0.1:8554/live/phone_1</div></section>
+    <section class="obs"><div><h2>Independent OBS Browser Sources</h2><p>Add each address as its own OBS Browser Source. Each camera has an independent queue and playback mode.</p><div class="source-row"><span class="obsurl">http://localhost:3000/obs-playlist?camera=camera_1</span><button class="copy" data-copy-playlist="camera_1">Copy Camera 01</button></div><div class="source-row"><span class="obsurl">http://localhost:3000/obs-playlist?camera=camera_2</span><button class="copy" data-copy-playlist="camera_2">Copy Camera 02</button></div></div></section>
+    <footer class="footer"><span>MKV capture → MP4 remux on stop</span><span id="connection">Connecting to local recorder…</span></footer>
+  </main><div class="notice" id="notice"></div>
+  <script>
+    const cameras=[{id:'camera_1',name:'Camera 01',phone:'phone_1'},{id:'camera_2',name:'Camera 02',phone:'phone_2'}];let pcAddress=location.hostname;
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const grid=document.getElementById('cameras');
+    grid.innerHTML=cameras.map(c=>`<article class="camera" id="${c.id}"><div class="camera-head"><div><div class="camname">${c.name}</div><div class="sub">RTMP · ${c.phone}</div></div><div class="badge" data-badge><span class="dot"></span><span data-status>WAITING FOR PHONE</span></div></div><div class="cam-foot"><div class="record-row"><span class="record-state" data-record-state>Recorder idle</span><div class="actions"><button class="btn start" data-action="start">● &nbsp;Record</button><button class="btn stop" data-action="stop" disabled>■ &nbsp;Stop</button></div></div><section class="obs-control" data-playback-panel="${c.id}"><div class="control-row"><div><span class="eyebrow">${c.name} · OBS PLAYER</span><label for="playback-mode-${c.id}">END BEHAVIOR</label><select id="playback-mode-${c.id}" data-playback-mode="${c.id}"><option value="once">Play once, then wait</option><option value="playlist">Loop playlist</option><option value="single">Loop current video</option></select></div><label class="shuffle-toggle"><input type="checkbox" data-shuffle="${c.id}"> Shuffle</label><div class="playing-now"><strong id="playing-now-${c.id}">OBS player offline</strong></div></div><div class="schedule-row"><label for="select-${c.id}">VIDEO</label><select id="select-${c.id}" data-recording-select="${c.id}"><option value="">No MP4 recordings yet</option></select><button class="btn start" data-selected-play="${c.id}">▶ Play</button></div><div class="transport" data-transport="${c.id}"><div class="transport-buttons"><button class="btn" data-transport-action="resume" data-camera="${c.id}" title="Play or resume">▶ Resume</button><button class="btn" data-transport-action="pause" data-camera="${c.id}">Ⅱ Pause</button><button class="btn stop" data-transport-action="stop" data-camera="${c.id}">■ Stop</button><button class="btn" data-transport-action="replay" data-camera="${c.id}">↺ Replay</button></div><div class="timeline"><span id="time-current-${c.id}">00:00</span><input type="range" min="0" max="1000" value="0" step="1" data-scrub="${c.id}" aria-label="${c.name} playback position" disabled><span id="time-total-${c.id}">00:00</span></div></div><div class="schedule-row"><label for="play-at-${c.id}">SCHEDULE</label><input id="play-at-${c.id}" type="datetime-local"><button class="btn" data-selected-schedule="${c.id}">Schedule</button></div></section><div class="source"><div class="source-row"><span>PHONE · rtmp://${pcAddress}:1935/live/${c.phone}</span><button class="copy" data-copy="rtmp">Copy</button></div><div class="source-row"><span>OBS · rtsp://127.0.0.1:8554/live/${c.phone}</span><button class="copy" data-copy="obs">Copy</button></div></div></div></article>`).join('');
+    let toastTimer;function toast(msg){const n=document.getElementById('notice');n.textContent=msg;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2600)}
+    async function api(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);return data}
+    function renderState(c,s){const card=document.getElementById(c.id),badge=card.querySelector('[data-badge]'),status=card.querySelector('[data-status]'),rec=card.querySelector('[data-record-state]'),start=card.querySelector('[data-action=start]'),stop=card.querySelector('[data-action=stop]');badge.className='badge'+(s.recording?' recording':'')+(s.online?' live':'');status.textContent=s.recording?'RECORDING':s.online?'PHONE LIVE':'WAITING FOR PHONE';rec.textContent=s.recording?`Recording · ${s.elapsed||'00:00'}`:s.converting?'Converting MKV → MP4…':s.error?`Recorder error · ${s.error}`:'Recorder idle';start.disabled=s.recording||s.converting;stop.disabled=!s.recording;}
+    async function refresh(){try{const d=await api('/api/status');document.getElementById('connection').textContent='Recorder connected';cameras.forEach(c=>renderState(c,d.cameras[c.id]||{}));}catch(e){document.getElementById('connection').textContent='Recorder unavailable';document.getElementById('connection').className='error'}}
+    function cameraForFile(file){return file.split('/').find(part=>part==='camera_1'||part==='camera_2')||'all'}
+    function recordingRow(x){return `<div class="item"><div class="item-details"><div class="file">${esc(x.name)}</div><div class="meta">${esc(x.format.toUpperCase())} · ${esc(x.size)} · ${esc(x.folder)}</div></div><div class="item-actions"><a class="open" href="/api/recording?file=${encodeURIComponent(x.file)}" target="_blank" rel="noreferrer">Open ↗</a></div></div>`}
+    async function library(){try{const d=await api('/api/recordings');document.getElementById('library-count').textContent=`${d.items.length} ${d.items.length===1?'FILE':'FILES'} · LOCAL`;for(const camera of ['camera_1','camera_2']){const cameraItems=d.items.filter(x=>cameraForFile(x.file)===camera);document.getElementById(`count-${camera}`).textContent=`${cameraItems.length} ${cameraItems.length===1?'FILE':'FILES'}`;const select=document.querySelector(`[data-recording-select="${camera}"]`),selected=select.value,mp4s=cameraItems.filter(x=>x.format.toLowerCase()==='mp4');select.innerHTML=mp4s.length?mp4s.map(x=>`<option value="${encodeURIComponent(x.file)}">${esc(x.name)}</option>`).join(''):'<option value="">No MP4 recordings yet</option>';if(mp4s.some(x=>encodeURIComponent(x.file)===selected))select.value=selected;document.querySelector(`[data-selected-play="${camera}"]`).disabled=!mp4s.length;document.querySelector(`[data-selected-schedule="${camera}"]`).disabled=!mp4s.length;const box=document.getElementById(`library-${camera}`);box.innerHTML=cameraItems.length?cameraItems.map(recordingRow).join(''):'<div class="empty">No recordings for this camera yet.</div>'}}catch(e){for(const camera of ['camera_1','camera_2'])document.getElementById(`library-${camera}`).innerHTML=`<div class="empty error">${esc(e.message)}</div>`}}
+    const playbackSnapshots={};function formatTime(value){const seconds=Math.max(0,Math.floor(Number(value)||0)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60),rest=seconds%60;return hours?`${hours}:${String(minutes).padStart(2,'0')}:${String(rest).padStart(2,'0')}`:`${String(minutes).padStart(2,'0')}:${String(rest).padStart(2,'0')}`}
+    async function playbackStatus(){for(const camera of ['camera_1','camera_2']){try{const p=await api(`/api/obs/control?camera=${camera}`);playbackSnapshots[camera]=p;const mode=document.querySelector(`[data-playback-mode="${camera}"]`);if(mode.value!==p.mode)mode.value=p.mode;const shuffle=document.querySelector(`[data-shuffle="${camera}"]`);shuffle.checked=Boolean(p.shuffle);let status;if(!p.connected)status='OBS browser source offline';else if(p.command?.action==='schedule')status=`Scheduled · ${p.command.file.split('/').pop()} at ${new Date(p.command.at).toLocaleTimeString()}`;else if(p.status==='playing'&&p.currentFile)status=`Playing · ${p.currentFile.split('/').pop()}`;else if(p.status==='paused')status=`Paused · ${p.currentFile?.split('/').pop()||''}`;else if(p.status==='stopped')status=`Stopped · ${p.currentFile?.split('/').pop()||''}`;else status=p.currentFile?`Ready · ${p.currentFile.split('/').pop()}`:'Waiting for next recording';document.getElementById(`playing-now-${camera}`).textContent=status;const panel=document.querySelector(`[data-transport="${camera}"]`),hasFile=Boolean(p.currentFile),duration=Number(p.duration)||0;panel.querySelector('[data-transport-action="resume"]').disabled=!p.connected||!hasFile;panel.querySelector('[data-transport-action="pause"]').disabled=!p.connected||p.status!=='playing';panel.querySelector('[data-transport-action="stop"]').disabled=!p.connected||!hasFile||p.status==='stopped';panel.querySelector('[data-transport-action="replay"]').disabled=!p.connected||!hasFile;const scrub=panel.querySelector('[data-scrub]');scrub.disabled=!p.connected||!hasFile||duration<=0;if(scrub.dataset.dragging!=='true')scrub.value=duration?String(Math.min(1000,Math.round((Number(p.currentTime)||0)/duration*1000))):'0';document.getElementById(`time-current-${camera}`).textContent=formatTime(p.currentTime);document.getElementById(`time-total-${camera}`).textContent=formatTime(duration)}catch{document.getElementById(`playing-now-${camera}`).textContent='OBS player disconnected'}}}
+    async function sendPlayback(action,file,camera,seconds){const payload={action,camera};if(file)payload.file=decodeURIComponent(file);if(seconds!==undefined)payload.seconds=seconds;if(action==='schedule'){const value=document.getElementById(`play-at-${camera}`).value;if(!value)throw Error('Choose a play time first.');payload.at=new Date(value).toISOString()}await api('/api/obs/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const labels={schedule:'Playback scheduled',next:'Added to play next',play:'Playing selected video',resume:'Playback started',pause:'Playback paused',stop:'Playback stopped',replay:'Replaying current video',seek:'Playback position updated'};toast(labels[action]||'Playback updated');await playbackStatus()}
+    document.querySelectorAll('[data-playback-mode]').forEach(select=>select.addEventListener('change',async e=>{try{await api('/api/obs/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({camera:e.target.dataset.playbackMode,mode:e.target.value})});toast('Playback mode updated')}catch(err){toast(err.message)}}));
+    document.querySelectorAll('[data-shuffle]').forEach(toggle=>toggle.addEventListener('change',async e=>{try{await api('/api/obs/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({camera:e.target.dataset.shuffle,shuffle:e.target.checked})});toast(`${e.target.dataset.shuffle==='camera_1'?'Camera 01':'Camera 02'} shuffle ${e.target.checked?'on':'off'}`)}catch(err){e.target.checked=!e.target.checked;toast(err.message)}}));
+    async function masterPlayback(action){try{await Promise.all(['camera_1','camera_2'].map(camera=>{const payload={camera,action};if(action==='play'){const file=document.querySelector(`[data-recording-select="${camera}"]`).value;if(!file)throw Error(`Choose a video for ${camera==='camera_1'?'Camera 01':'Camera 02'} first.`);payload.file=decodeURIComponent(file)}return api('/api/obs/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}));toast(action==='play'?'Both camera playlists started':'Both camera playlists stopped');await playbackStatus()}catch(err){toast(err.message)}}
+    document.getElementById('master-play').addEventListener('click',()=>masterPlayback('play'));document.getElementById('master-stop').addEventListener('click',()=>masterPlayback('stop'));
+    document.querySelectorAll('[data-selected-play]').forEach(button=>button.addEventListener('click',async()=>{const camera=button.dataset.selectedPlay,file=document.querySelector(`[data-recording-select="${camera}"]`).value;if(!file)return;try{await sendPlayback('play',file,camera)}catch(err){toast(err.message)}}));
+    document.querySelectorAll('[data-selected-schedule]').forEach(button=>button.addEventListener('click',async()=>{const camera=button.dataset.selectedSchedule,file=document.querySelector(`[data-recording-select="${camera}"]`).value;if(!file)return;try{await sendPlayback('schedule',file,camera)}catch(err){toast(err.message)}}));
+    document.querySelector('.library-columns').addEventListener('click',async e=>{const button=e.target.closest('[data-play-command]');if(!button)return;try{await sendPlayback(button.dataset.playCommand,button.dataset.file,button.dataset.camera)}catch(err){toast(err.message)}});
+    document.querySelectorAll('[data-transport-action]').forEach(button=>button.addEventListener('click',async()=>{try{await sendPlayback(button.dataset.transportAction,null,button.dataset.camera)}catch(err){toast(err.message)}}));
+    document.querySelectorAll('[data-scrub]').forEach(slider=>{const camera=slider.dataset.scrub;slider.addEventListener('input',()=>{slider.dataset.dragging='true';const snapshot=playbackSnapshots[camera],duration=Number(snapshot?.duration)||0;document.getElementById(`time-current-${camera}`).textContent=formatTime(duration*Number(slider.value)/1000)});slider.addEventListener('change',async()=>{const snapshot=playbackSnapshots[camera],duration=Number(snapshot?.duration)||0;slider.dataset.dragging='false';try{await sendPlayback('seek',null,camera,duration*Number(slider.value)/1000)}catch(err){toast(err.message)}})});
+    grid.addEventListener('click',async e=>{const card=e.target.closest('.camera');if(!card)return;const c=cameras.find(x=>x.id===card.id);if(e.target.closest('[data-copy]')){const kind=e.target.closest('[data-copy]').dataset.copy;const link=kind==='rtmp'?`rtmp://${pcAddress}:1935/live/${c.phone}`:`rtsp://127.0.0.1:8554/live/${c.phone}`;await navigator.clipboard.writeText(link);toast(`${c.name} ${kind.toUpperCase()} URL copied`);return}const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;try{await api(`/api/record/${action}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({camera:c.id})});toast(action==='start'?`${c.name} recording started`:`${c.name} stopped · MP4 conversion started`);await refresh();await library()}catch(err){toast(err.message)}});
+    document.querySelectorAll('[data-copy-playlist]').forEach(button=>button.addEventListener('click',async()=>{const camera=button.dataset.copyPlaylist;await navigator.clipboard.writeText(`${location.origin}/obs-playlist?camera=${camera}`);toast(`${camera==='camera_1'?'Camera 01':'Camera 02'} playlist URL copied`)}));
+    async function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());await refresh();await playbackStatus()}api('/api/config').then(cfg=>{if(cfg.pcAddress)pcAddress=cfg.pcAddress;grid.querySelectorAll('[data-copy="rtmp"]').forEach((_,i)=>{const c=cameras[i];const text=grid.querySelectorAll('.source-row span')[i*2];text.textContent=`PHONE · rtmp://${pcAddress}:1935/live/${c.phone}`})}).catch(()=>{});tick();library();setInterval(tick,2000);setInterval(library,15000);
+  </script>
 </body>
 </html>

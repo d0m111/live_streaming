@@ -1,20 +1,13 @@
-# 📱 Configuración para Streaming desde Teléfono
+# iPhone Camera Setup
 
-## App Recomendada: Larix Broadcaster
-### (Disponible en iOS y Android)
+1. Install an iPhone streaming app that supports RTMP, such as Larix Broadcaster.
+2. Connect the phone and PC to the same Wi-Fi network.
+3. In the app, select RTMP and enter the camera URL shown in the dashboard:
+   - Camera 01: `rtmp://YOUR-PC-IP:1935/live/phone_1`
+   - Camera 02: `rtmp://YOUR-PC-IP:1935/live/phone_2`
+4. Start the stream. Its dashboard card should show **PHONE LIVE**.
+5. Press **Record** to start a local recording on that camera. Press **Stop** to save the MKV and begin MP4 conversion.
 
-### Configuración Larix:
-1. **Descargar Larix Broadcaster** desde App Store/Google Play
-2. **Ajustes → Connection**
-3. **URL**: `rtmp://TU_SERVIDOR_IP:1935/live/`
-4. **Stream Name**: `phone_1` (cada teléfono único: phone_1, phone_2, etc.)
-5. **Quality**: 720p, 30fps, 1500kbps
+Use the matching stream URL for each phone; the two cameras have independent stream and recording status. For a network sender that expects a separate stream name, use the PC address and port as the server and `live/phone_1` or `live/phone_2` as the stream path.
 
-### Configuración de Video:
-- Resolution: 1280x720
-- Frame Rate: 30fps
-- Bitrate: 1500 kbps
-- Codec: H.264
-
-### Para 15 teléfonos:
-- phone_1, phone_2, phone_3, ..., phone_15
+Recommended initial quality: H.264, 720p, 30 fps, about 1.5 Mbps. Keep the phone powered and screen streaming app active during a session.

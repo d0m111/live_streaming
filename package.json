@@ -1,5 +1,9 @@
 {
-  "dependencies": {
-    "node-media-server": "^4.0.21"
+  "name": "fieldnote-recording-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local two-camera iPhone recording dashboard for MediaMTX and FFmpeg",
+  "scripts": {
+    "start": "node server.js"
   }
 }
